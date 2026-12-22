@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Titanik Atölyesi</title>
+<meta name="description" content="Titanik'i 269 metre boyunda, parça parça kur. Tek başına ya da oda koduyla arkadaşlarınla.">
+<meta name="claude:search" content="Dev bir tersane salonunda Titanik'i bire bir, 269 metre boyunda, birinci şahıs görünümünde kurduğun 3D yapım oyunu. 530 parçayı vinçle hizalar ya da elinle takar, cıvatalarını sıkar, perçinler ve boyarsın. Oda kurup beş harflik kodla arkadaşlarını çağırırsın. Multiplayer co-op Titanic shipbuilding simulator with room codes, first person crane and bolt assembly.">
+<style>
+@font-face{font-family:'League Gothic';font-display:swap;src:url(fonts/league-gothic-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:'Libre Franklin';font-weight:400;font-display:swap;src:url(fonts/libre-franklin-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:'Libre Franklin';font-weight:500;font-display:swap;src:url(fonts/libre-franklin-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:'Libre Franklin';font-weight:600;font-display:swap;src:url(fonts/libre-franklin-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:'Libre Franklin';font-weight:700;font-display:swap;src:url(fonts/libre-franklin-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:'League Gothic';font-display:swap;src:url(fonts/league-gothic-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+2000-206F,U+2122}
+@font-face{font-family:'Libre Franklin';font-weight:400;font-display:swap;src:url(fonts/libre-franklin-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+2000-206F,U+2122}
+@font-face{font-family:'Libre Franklin';font-weight:500;font-display:swap;src:url(fonts/libre-franklin-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+2000-206F,U+2122}
+@font-face{font-family:'Libre Franklin';font-weight:600;font-display:swap;src:url(fonts/libre-franklin-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+2000-206F,U+2122}
+@font-face{font-family:'Libre Franklin';font-weight:700;font-display:swap;src:url(fonts/libre-franklin-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+2000-206F,U+2122}
+/* Emaye tabela dili: beyaz emaye, şişe yeşili, tek kırmızı vurgu. Tek palet, iki temada da aynı. */
+:root{color-scheme:light;--en:#f7f8f5;--ink:#13231f;--mute:#4d5f59;--gr:#123c34;--gr2:#1c574b;--line:#c5cdc5;--red:#c4161c;--ok:#1d7a4c;--blue:#1b4fd0;
+--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px);--sl:max(14px,env(safe-area-inset-left,0px));--sr:max(14px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#141a18;color:var(--ink);font:16px/1.5 "Libre Franklin","Franklin Gothic Medium",Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.big{font-family:"League Gothic",Impact,"Arial Narrow",sans-serif;font-weight:400;line-height:1.02;margin:0;letter-spacing:.012em}
+p{margin:0}
+button{font-family:inherit;font-weight:600;font-size:16px;line-height:1.2;color:inherit;cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{min-height:48px;padding:10px 22px;border-radius:6px;background:var(--red);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.28),0 2px 0 #7d0c10}
+.btn:hover{background:#d5262c}.btn:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.28)}
+.btn.alt{background:var(--en);color:var(--gr);box-shadow:inset 0 0 0 2px var(--gr)}.btn.alt:hover{background:#e6ece6}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.enamel{background:var(--en);border-radius:8px;box-shadow:inset 0 0 0 3px var(--en),inset 0 0 0 5px var(--gr),0 6px 22px rgba(4,20,16,.28)}
+[hidden]{display:none!important}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+body.fps #view{cursor:none}body.fps.free #view{cursor:grab}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="-1" aria-label="Müze salonu ve Titanik maketi, 3 boyutlu görünüm"></canvas>
+
+<style>
+#title{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(24px + var(--st)) var(--sr) calc(26px + var(--sb)) var(--sl);pointer-events:none;background:linear-gradient(to top,rgba(9,36,30,.94) 0,rgba(9,36,30,.72) 24%,rgba(9,36,30,0) 56%)}
+#title>div{max-width:1180px;width:100%;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 32px;align-items:end;color:#fff}
+#title h1{font-size:clamp(58px,11vw,128px);line-height:.9}
+#title p{font-size:17px;max-width:46ch;margin-top:12px;color:#e2ebe5}
+#title .go{display:flex;flex-direction:column;gap:10px;pointer-events:auto;min-width:300px}#title .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#title .btn small{display:block;font-size:13px;font-weight:500;opacity:.86}#title .mini{display:flex;gap:22px;justify-content:center}#title .mini button{min-height:44px;font-size:15px;color:#fff;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.5)}#title .mini button:hover{text-decoration-color:#fff}
+#load{height:8px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden}#load i{display:block;height:100%;width:6%;background:#fff;transition:width .25s}
+#loadt{font-size:14px;color:#e2ebe5}
+@media(max-width:640px){#title>div{grid-template-columns:minmax(0,1fr)}#title .go{min-width:0}}
+</style>
+<section id="title">
+  <div>
+    <div><h1>Titanik Atölyesi</h1><p>269 metrelik gemi, bire bir ölçekte. Parçayı vince bağla, yuvasına hizala, cıvatalarını sık. Tek başına ya da arkadaşlarınla.</p></div>
+    <div class="go">
+      <div id="loading"><p id="loadt">Salon hazırlanıyor</p><div id="load"><i></i></div></div>
+      <button class="btn" id="resume" hidden></button>
+      <button class="btn" id="start" hidden>Yeni oyun</button>
+      <div class="two"><button class="btn alt" id="coop" hidden>Oda kur</button><button class="btn alt" id="join" hidden>Koda katıl</button></div>
+      <div class="mini" id="mini" hidden><button id="bSet">Ayarlar</button><button id="bHow">Nasıl oynanır</button></div>
+    </div>
+  </div>
+</section>
+
+<style>
+#hud{position:fixed;z-index:10;top:calc(12px + var(--st));left:var(--sl);right:var(--sr);display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+#hud .tools{pointer-events:auto}
+#sign{padding:11px 18px 12px;max-width:min(400px,calc(100vw - 150px))}
+#sign h2{font-size:27px}#sign p{font-size:14px;color:var(--mute);line-height:1.35;margin-top:2px}#sign b{color:var(--ink)}
+#dots{display:flex;gap:4px;margin-top:8px}#dots i{flex:1;height:6px;border-radius:3px;background:var(--line)}#dots i.d{background:var(--gr)}#dots i.c{background:var(--red)}
+.tools{display:flex;gap:8px}
+.ic{width:46px;height:46px;border-radius:8px;display:grid;place-items:center;background:var(--en);color:var(--gr);box-shadow:inset 0 0 0 2px var(--gr),0 4px 14px rgba(4,20,16,.22)}
+.ic:hover{background:#e6ece6}.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ic[aria-pressed=false] .on{display:none}.ic[aria-pressed=true] .off{display:none}
+#aim{position:fixed;z-index:8;left:50%;top:50%;width:0;height:0;pointer-events:none}
+#aim i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(8,28,23,.75);transition:transform .12s}
+#aim.hot i{transform:scale(1.7);background:#ffe08a}#aim.ok i{transform:scale(1.7);background:#6df0a6}#aim.bad i{transform:scale(1.7);background:#ff8d84}
+#ring{position:absolute;left:-34px;top:-34px;width:68px;height:68px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px rgba(8,28,23,.7),inset 0 0 0 2px rgba(8,28,23,.4)}#ring.now{border-color:#7dffb0}
+#mark{position:absolute;left:-34px;top:-34px;width:68px;height:68px;border-radius:50%;border:2px dashed rgba(255,255,255,.9)}
+#prompt{position:fixed;z-index:9;left:0;right:0;margin:0 auto;top:calc(50% + 46px);width:max-content;max-width:calc(100vw - 32px);text-align:center;color:#fff;font-weight:600;font-size:16px;line-height:1.35;padding:8px 16px;border-radius:7px;background:rgba(9,32,26,.82);pointer-events:none}
+kbd{display:inline-block;min-width:24px;padding:1px 7px;border-radius:5px;background:var(--en);color:var(--ink);font:700 14px/1.5 "Libre Franklin",Arial,sans-serif;text-align:center;margin-right:3px;box-shadow:0 2px 0 #9fb0a7}
+#held{position:fixed;z-index:9;left:0;right:0;margin:0 auto;bottom:calc(16px + var(--sb));width:max-content;max-width:calc(100vw - 24px);display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;align-items:center;padding:11px 20px;font-size:14px;color:var(--mute);font-weight:500}
+#held strong{font:400 22px/1.1 "League Gothic",Impact,sans-serif;color:var(--ink);letter-spacing:.012em}
+#cans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(480px,calc(100vw - 64px))}
+#cans button{min-height:52px;border-radius:6px;padding:7px 10px;text-align:left;font-size:14px;color:var(--ink);background:#e7ece6;display:grid;grid-template-columns:24px minmax(0,1fr);gap:0 8px;align-items:center}
+#cans button i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25);grid-row:span 2}
+#cans button em{font-style:normal;font-weight:500;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+#cans button[aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 3px var(--red)}#cans button.ok em{color:var(--ok);font-weight:700}
+#free .rw,#keys{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}#keys .btn{min-height:44px;padding:7px 13px;font-size:14px}
+#fx{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+.fx{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font:400 38px "League Gothic",Impact,sans-serif;color:#fff;text-shadow:0 2px 0 #0b2a23,0 0 10px #0b2a23;animation:up .8s forwards;white-space:nowrap}
+@keyframes up{to{transform:translate(-50%,-190%);opacity:0}}
+#fade{position:fixed;inset:0;z-index:20;background:#081c17;opacity:0;pointer-events:none;transition:opacity .35s}#fade.on{opacity:1}
+#touch{position:fixed;inset:0;z-index:11;pointer-events:none}#touch>*{pointer-events:auto;position:absolute}
+#stick{left:calc(18px + var(--sl));bottom:calc(var(--h,62px) + 30px + var(--sb));width:124px;height:124px;border-radius:50%;background:rgba(247,248,245,.3);box-shadow:inset 0 0 0 3px rgba(247,248,245,.85);touch-action:none}
+#stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:var(--en);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.tb{width:68px;height:68px;border-radius:50%;background:rgba(247,248,245,.92);color:var(--gr);font-size:14px;box-shadow:inset 0 0 0 3px var(--gr);touch-action:none}
+#tAct{width:92px;height:92px;right:calc(16px + var(--sr));bottom:calc(var(--h,62px) + 30px + var(--sb));background:var(--red);color:#fff;box-shadow:inset 0 0 0 3px rgba(255,255,255,.5);font-size:16px}
+#tRot{right:calc(116px + var(--sr));bottom:calc(var(--h,62px) + 30px + var(--sb))}#tBack{right:calc(28px + var(--sr));bottom:calc(var(--h,62px) + 134px + var(--sb))}#tHint{right:calc(110px + var(--sr));bottom:calc(var(--h,62px) + 112px + var(--sb))}
+#way{position:fixed;left:0;top:0;z-index:8;width:0;height:0;pointer-events:none}
+#way i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;background:var(--red);border:3px solid #fff;box-shadow:0 0 0 2px rgba(8,28,23,.6);transform:rotate(45deg)}
+#way.off i{border-radius:0 50% 50% 50%;border-radius:50% 0 50% 50%}
+#way b{position:absolute;top:16px;left:0;transform:translateX(-50%);font-size:14px;font-weight:700;color:#fff;background:rgba(9,32,26,.82);border-radius:5px;padding:1px 8px;white-space:nowrap}
+#level{position:fixed;z-index:9;right:calc(16px + var(--sr));top:50%;transform:translateY(-50%);display:grid;grid-template-columns:120px 16px;gap:10px 12px;padding:16px;width:180px;box-sizing:border-box}
+#level .tgt{height:120px;border-radius:50%;background:radial-gradient(circle,#cfe0d8 0 17%,#fff 18% 19%,#dfe7e2 20% 57%,#fff 58% 59%,#cdd8d1 60%);position:relative;box-shadow:inset 0 0 0 2px var(--gr)}
+#level .tgt::before,#level .tgt::after{content:"";position:absolute;background:rgba(18,60,52,.35)}#level .tgt::before{left:50%;top:6px;bottom:6px;width:1px}#level .tgt::after{top:50%;left:6px;right:6px;height:1px}
+#lvDot{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--red);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);z-index:1}#level.ok #lvDot{background:var(--ok)}
+#level .ht{height:120px;border-radius:8px;background:#dfe7e2;position:relative;box-shadow:inset 0 0 0 2px var(--gr)}#lvBar{position:absolute;left:-4px;right:-4px;bottom:6px;height:12px;border-radius:4px;background:var(--red);border:2px solid #fff}#level.ok #lvBar{background:var(--ok)}
+#lvT{grid-column:1/-1;font-size:14px;line-height:1.3;text-align:center;font-variant-numeric:tabular-nums}
+#dlg input[type=text]{font:500 16px "Libre Franklin",Arial,sans-serif;min-height:44px;padding:8px 12px;border:2px solid var(--gr);border-radius:6px;background:#fff;color:var(--ink);width:100%;-webkit-user-select:text;user-select:text}
+#dlg .cols{display:flex;gap:10px;margin-top:14px}#dlg .cols button{width:44px;height:44px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}#dlg .cols button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:3px}
+#dlg .sm{font-size:14px;color:var(--mute)}#dlg label.ck{grid-template-columns:24px minmax(0,1fr)}#dlg .ck input{width:22px;height:22px;accent-color:var(--red)}#dlg claude-share{display:block;margin-top:14px}
+#title claude-share{align-self:flex-end;--claude-color:#fff}
+@media(max-width:560px){#level{top:200px;transform:none;right:10px;width:150px;grid-template-columns:96px 14px;padding:12px;gap:8px 10px}#level .tgt,#level .ht{height:96px}#lvT{font-size:13px}}
+.ic.wide{width:auto;padding:0 14px;display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.05}.ic.wide b{font:400 22px/1 "League Gothic",Impact,sans-serif;letter-spacing:.08em}.ic.wide span{font-size:12px;color:var(--mute)}
+#coach{position:fixed;z-index:9;left:50%;top:calc(182px + var(--st));transform:translateX(-50%);width:max-content;max-width:min(460px,calc(100vw - 32px));padding:13px 20px 14px;font-size:16px;font-weight:600;line-height:1.5;text-align:center}#coach small{display:block;color:var(--red);font-size:13px}
+#feed{position:fixed;z-index:9;left:calc(4px + var(--sl));bottom:calc(150px + var(--sb));width:min(340px,calc(100vw - 32px));display:grid;gap:4px;pointer-events:none}#feed p{justify-self:start;background:rgba(8,24,20,.82);color:#fff;padding:6px 11px;border-radius:6px;font-size:14px;line-height:1.35;overflow-wrap:anywhere;transition:opacity .5s}#feed .sys{color:#cfe0d8}#feed .old{opacity:0}
+#chat{position:fixed;z-index:12;left:calc(4px + var(--sl));bottom:calc(98px + var(--sb));width:min(400px,calc(100vw - 32px))}#chat input,#dlg input[type=text]{-webkit-user-select:text;user-select:text}#chat input{width:100%;min-height:46px;padding:8px 14px;border:0;border-radius:6px;font:500 16px "Libre Franklin",Arial,sans-serif;background:var(--en);color:var(--ink);box-shadow:inset 0 0 0 2px var(--gr)}
+@media(hover:none) and (pointer:coarse){#feed{bottom:auto;top:calc(250px + var(--st))}#chat{bottom:auto;top:calc(120px + var(--st))}}
+#dlg .fr{margin-top:16px;font-size:15px}#dlg .fr>b{display:block;margin-bottom:8px;font-weight:600}#dlg .fr .cols{margin-top:0;flex-wrap:wrap}
+#dlg .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#dlg .seg.s4{grid-template-columns:repeat(4,minmax(0,1fr))}#dlg .seg button{min-height:48px;padding:10px 8px;border-radius:6px;background:#e7ece6;text-align:center;font-size:15px}#dlg .seg span{display:block;font-size:13px;font-weight:500;color:var(--mute);margin-top:3px;line-height:1.3}#dlg .seg button[aria-pressed=true]{background:var(--gr);color:#fff}#dlg .seg button[aria-pressed=true] span{color:#d5e4dc}
+#dlg input.big{font:400 40px/1 "League Gothic",Impact,sans-serif;letter-spacing:.2em;text-transform:uppercase;text-align:center;min-height:62px}#dlg .err{color:var(--red);font-weight:600;min-height:1.5em;font-size:15px}
+#dlg .code{display:flex;gap:8px;margin-top:18px}#dlg .code i{flex:1;max-width:84px;display:grid;place-items:center;height:88px;border-radius:6px;background:var(--gr);color:#fff;font:400 60px/1 "League Gothic",Impact,sans-serif;-webkit-user-select:text;user-select:text}#dlg .cp{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#dlg .brd{width:100%;border-collapse:collapse;margin-top:20px;font-size:15px}#dlg .brd th{text-align:right;font-size:13px;font-weight:600;color:var(--mute);padding:0 0 6px}#dlg .brd td{text-align:right;padding:8px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}#dlg .brd :is(th,td):first-child{text-align:left;overflow-wrap:anywhere}#dlg .brd td i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:10px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+#dlg .spin{height:8px;border-radius:4px;margin-top:20px;background:linear-gradient(90deg,var(--line) 35%,var(--red) 50%,var(--line) 65%) 0 0/300% 100%;animation:spin 1.4s linear infinite}@keyframes spin{from{background-position:150% 0}to{background-position:0 0}}
+@media(max-width:560px){#coach{top:calc(186px + var(--st));font-size:15px;padding:10px 14px}#dlg .seg{gap:6px}#dlg .seg button{padding:9px 5px;font-size:14px}#dlg .seg span{font-size:12px}#dlg .code i{height:72px;font-size:50px}.ic.wide{padding:0 9px}#hud:has(#bRoom:not([hidden])) #sign{max-width:calc(100vw - 130px)}#hud:has(#bRoom:not([hidden])) .tools{flex-wrap:wrap;justify-content:flex-end;width:106px}}
+@media(prefers-reduced-motion:reduce){#dlg .spin{background:var(--red)}}
+#tFly,#tUp,#tDown{bottom:calc(var(--h,62px) + 188px + var(--sb))}#tFly{left:calc(6px + var(--sl))}#tUp{left:calc(80px + var(--sl))}#tDown{left:calc(154px + var(--sl))}
+@media(max-width:560px){#sign{padding:9px 14px 10px;max-width:calc(100vw - 142px)}#sign h2{font-size:23px}#sign p{font-size:13px}.tools{gap:6px}#held{padding:8px 14px;gap:3px 10px}#held strong{font-size:20px}#prompt{font-size:15px;top:calc(50% + 40px)}#keys{gap:5px}#keys .btn{padding:6px 10px;font-size:13px}}
+</style>
+<header id="hud" hidden>
+  <div id="sign" class="enamel"><h2 id="stName"></h2><p id="stInfo"></p><div id="dots" aria-hidden="true"></div></div>
+  <div class="tools">
+    <button class="ic wide" id="bRoom" title="Oda (Tab)" aria-label="Oda bilgisi" hidden></button>
+    <button class="ic" id="bChat" aria-label="Mesaj yaz" title="Mesaj yaz (Enter)" hidden><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg></button>
+    <button class="ic" id="bSound" aria-pressed="true" aria-label="Ses" title="Ses (M)"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="off" d="m17 9 5 6m0-6-5 6"/></svg></button>
+    <button class="ic" id="bMenu" aria-label="Menü" title="Menü (Esc)"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+<div id="aim" hidden><div id="mark" hidden></div><div id="ring" hidden></div><i></i></div>
+<div id="way" hidden><i></i><b></b></div>
+<div id="level" class="enamel" hidden><div class="tgt"><i id="lvDot"></i></div><div class="ht"><i id="lvBar"></i></div><b id="lvT"></b></div>
+<div id="prompt" hidden role="status"></div>
+<div id="coach" class="enamel" hidden role="status"></div>
+<div id="feed" aria-live="polite"></div>
+<form id="chat" hidden><input id="chatI" type="text" maxlength="120" autocomplete="off" aria-label="Mesaj" placeholder="Odaya yaz, Enter ile gönder"></form>
+<div id="fx"></div>
+<section id="held" class="enamel" hidden></section>
+<div id="touch" hidden><div id="stick" aria-hidden="true"><i></i></div><button class="tb" id="tFly">Sepet</button><button class="tb" id="tUp" hidden>Yukarı</button><button class="tb" id="tDown" hidden>Aşağı</button><button class="tb" id="tHint">İpucu</button><button class="tb" id="tBack">Geri koy</button><button class="tb" id="tRot">Çevir</button><button class="tb" id="tAct">Al</button></div>
+<div id="fade"></div>
+
+<style>
+#wire{position:fixed;z-index:11;right:var(--sr);top:50%;transform:translateY(-46%);width:min(430px,calc(100vw - 24px));padding:18px 20px 20px}
+#wire h3{font-size:28px}#wire p{font-size:14px;color:var(--mute);margin:4px 0 12px}
+#grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;background:var(--gr);padding:6px;border-radius:6px}
+#grid button{aspect-ratio:1;background:#0c2b25;border-radius:4px;position:relative}
+#grid button:hover{background:#16473c}#grid svg{width:100%;height:100%;display:block;transition:transform .16s}
+#grid path{stroke:#6d8580;stroke-width:13;fill:none;stroke-linecap:butt}#grid circle{fill:#6d8580}
+#grid .p path{stroke:#ffd257}#grid .p circle{fill:#ffd257}#grid .p .bulb{fill:#fff6cf;stroke:#ffd257;stroke-width:6}#grid .bulb{fill:#0c2b25;stroke:#6d8580;stroke-width:6}#grid .src{fill:var(--red)!important;stroke:#fff;stroke-width:5}
+#grid .fix{box-shadow:inset 0 0 0 3px #1d7a4c}
+#wire .ft{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px;font-weight:600}
+@media(max-width:760px){#wire{top:auto;bottom:calc(10px + var(--sb));right:12px;left:12px;width:auto;max-width:430px;margin:0 auto;transform:none;padding:12px 14px}#wire p{margin:2px 0 8px;font-size:13px}#wire h3{font-size:23px}#wire .ft{margin-top:8px}#grid{max-width:min(100%,46vh);margin:0 auto}}
+</style>
+<section id="wire" class="enamel" hidden><h3>Elektrik panosu</h3><p>Kırmızı dinamodan çıkan akımı bütün lambalara ulaştır. Karelere tıkladıkça hat döner.</p><div id="grid"></div><div class="ft"><span id="wireN"></span><span><button class="btn alt" id="bWire">Bir kareyi düzelt</button></span></div></section>
+
+<style>
+#toast{position:fixed;z-index:25;left:50%;top:calc(124px + var(--st));transform:translate(-50%,-14px);background:var(--ink);color:#fff;padding:11px 20px;border-radius:7px;font-weight:600;font-size:15px;opacity:0;transition:.2s;pointer-events:none;max-width:calc(100vw - 32px);text-align:center;width:max-content}
+#toast.on{opacity:1;transform:translate(-50%,0)}#toast.bad{background:var(--red)}#toast.ok{background:var(--ok)}
+#dlg{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(6,28,23,.5);overflow:auto}
+#dlg>div{width:min(560px,100%);padding:28px 30px 26px;max-height:calc(100dvh - 32px);overflow:auto;animation:pop .28s cubic-bezier(.2,1.3,.5,1)}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+#dlg h2{font-size:42px}#dlg h3{font-size:26px;margin:18px 0 6px}#dlg p{margin-top:10px;line-height:1.55}
+#dlg .st{display:flex;gap:6px;margin-top:12px}#dlg .st svg{width:42px;height:42px;fill:var(--line)}#dlg .st svg.y{fill:var(--red)}
+#dlg .new{margin-top:18px;padding-top:4px;border-top:2px solid var(--line)}
+#dlg label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;font-weight:600;font-size:15px;margin-top:16px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--line)}input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;background:var(--red);border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4)}input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--red);border:3px solid #fff}
+#dlg .rw{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+#dlg ul{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:9px}#dlg li{display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;font-size:15px;line-height:1.4}#dlg li b{font-weight:700}
+#dlg .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}#dlg .sum div{background:#e7ece6;border-radius:6px;padding:12px;font-size:14px;color:var(--mute)}#dlg .sum b{white-space:nowrap;display:block;font:400 clamp(30px,9vw,38px)/1 "League Gothic",Impact,sans-serif;color:var(--ink)}
+@media(max-width:480px){#dlg>div{padding:22px 20px}#dlg h2{font-size:35px}#dlg li{grid-template-columns:104px minmax(0,1fr)}#dlg .sum div{padding:10px 9px;font-size:13px}}
+</style>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="dlg" hidden role="dialog" aria-modal="true"><div class="enamel" id="dlgB"></div></div>
+
+<script src="lib/three.min.js"></script>
+<script src="js/real.js"></script>
+<script src="js/ship.js"></script>
+<script src="js/hall.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/net.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
