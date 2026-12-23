@@ -1,7 +1,8 @@
 /* Titanik Atölyesi – oda koduyla birlikte kurma.
    Herkes kendi durumunu ve tüm ilerlemeyi (küçük bir bit dizisi) yayınlar; diziler VEYA ile birleşir. Bu yüzden sıra, kopma
    ya da sonradan katılma sorun çıkarmaz ve kurucu ayrılınca oda kalanlarla sürer.
-   İki taşıyıcı var: PeerRoom (açık web, WebRTC, PeerJS) ve ClaudeRoom (sayfa Claude içinde açıldığında). */
+   İki taşıyıcı var: RelayRoom (oyunun kendi sitesi) ve ClaudeRoom (sayfa Claude içinde açıldığında). İkisi birbirini görmez;
+   bu yüzden Claude'da açılan kodlar C harfiyle başlar, sitede açılanlar başlamaz. */
 window.TA = window.TA || {};
 {
 const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
@@ -10,60 +11,81 @@ TA.unpackBits = (s, n) => { const w = new Uint8Array(n); if (typeof s !== 'strin
 const num = (v, d = 0) => typeof v === 'number' && isFinite(v) ? v : d;
 const clean = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f]/g, '').trim().slice(0, n);
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const VER = 5, MAX = 8, ABC = 'ABCDEFGHJKLMNPRSTUVYZ23456789', KEYS = ['v', 'n', 'c', 'p', 'h', 'k', 'b', 'e', 'g', 't', 's'];
+const VER = 6, MAX = 8, ABC = 'ABCDEFGHJKLMNPRSTUVYZ23456789', KEYS = ['v', 'n', 'c', 'p', 'h', 'k', 'b', 'e', 'g', 't', 's', 'o'];
 class NetErr extends Error { constructor(code) { super(code); this.code = code; } }
-const newCode = () => { const r = new Uint32Array(5); crypto.getRandomValues(r); return [...r].map(v => ABC[v % ABC.length]).join(''); };
+const inClaude = !!window.claude?.use;
+const newCode = () => { const r = new Uint32Array(5); crypto.getRandomValues(r); const s = [...r].map(v => ABC[v % ABC.length]); s[0] = inClaude ? 'C' : 'ABDEFGHJKLMNPRSTUVYZ'[r[0] % 20]; return s.join(''); };
 const fixCode = s => String(s || '').toLocaleUpperCase('en').replace(/İ/g, 'I').replace(/0/g, 'O').replace(/[^A-Z0-9]/g, '').slice(0, 5);
 
-/* ---------- Açık web: kurucu, kodla bilinen bir adres açar; ötekiler ona bağlanır ---------- */
-const PRE = 'titanik-atolyesi-5-';
-const loadLib = () => window.Peer ? Promise.resolve() : loadLib.p || (loadLib.p = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'lib/peerjs.min.js'; s.onload = ok; s.onerror = () => { loadLib.p = null; no(new NetErr('ag')); }; document.head.append(s); }));
-class PeerRoom {
-  constructor(cb) { this.cb = cb; this.uid = Math.random().toString(36).slice(2, 12); this.mine = {}; this.all = new Map(); this.conns = new Map(); this.host = false; this.dead = false; this.out = {}; }
-  peer(id) { return new Promise((ok, no) => { const p = new Peer(id, { debug: 0, ...(window.TA_PEER || {}) }); let set = false; const t = setTimeout(() => { if (!set) { set = true; p.destroy(); no(new NetErr('sunucu')); } }, 12000);
-    p.on('open', () => { if (set) return; set = true; clearTimeout(t); ok(p); });
-    p.on('error', e => { if (set) return this.perr?.(e); set = true; clearTimeout(t); p.destroy(); no(new NetErr(e.type === 'unavailable-id' ? 'dolu' : e.type === 'browser-incompatible' ? 'tarayici' : 'sunucu')); }); }); }
-  async open(code, asHost) { this.code = code; await loadLib(); await (asHost ? this.serve() : this.connect()); this.beat = setInterval(() => this.tick(), 2500); }
-  async serve() {
-    const p = await this.peer(PRE + this.code); if (this.dead) return p.destroy(); this.p?.destroy(); this.p = p; this.host = true; this.link = null;
-    p.on('connection', c => { c.on('open', () => { c.seen = Date.now(); if (this.conns.size >= MAX - 1) { c.send({ t: 'dolu' }); setTimeout(() => c.close(), 800); } }); c.on('data', m => this.fromClient(c, m)); const bye = () => this.drop(c); c.on('close', bye); c.on('error', bye); });
-    p.on('disconnected', () => { if (!this.dead && this.host && !p.destroyed) setTimeout(() => { try { p.reconnect(); } catch {} }, 1500); }); // davet sunucusu gitse de oyundakiler bağlı kalır
-  }
-  drop(c) { if (!c.uid || this.conns.get(c.uid) !== c) return; this.conns.delete(c.uid); this.gone(c.uid); this.cast({ t: 'x', u: c.uid }); }
-  gone(u) { if (this.all.delete(u)) this.cb.left(u); }
-  cast(m, but) { for (const [u, c] of this.conns) if (u !== but && c.open) try { c.send(m); } catch {} }
-  fromClient(c, m) {
-    c.seen = Date.now(); if (!m || typeof m !== 'object') return;
-    if (m.t === 'hi' && !c.uid) { if (this.conns.size >= MAX - 1 && !this.conns.has(m.u)) return; const u = clean(m.u, 12); if (!u || u === this.uid) return; const old = this.conns.get(u); c.uid = u; this.conns.set(u, c); if (old && old !== c) try { old.close(); } catch {} const peers = {}; for (const [k, d] of this.all) if (k !== u) peers[k] = d; peers[this.uid] = this.mine; c.send({ t: 'all', host: this.uid, peers }); }
-    if (!c.uid || !m.d) return; const d = this.pick(m.d); this.merge(c.uid, d); if (document.hidden) this.cast({ t: 'm', m: { [c.uid]: d } }, c.uid); else this.out[c.uid] = Object.assign(this.out[c.uid] || {}, d);
-  }
-  pick(d) { const o = {}; if (typeof d !== 'object') return o; let n = 0; for (const k of KEYS) if (k in d) { const j = JSON.stringify(d[k] ?? null); if ((n += j.length) > 4000) break; o[k] = d[k]; } return o; }
-  merge(u, d) { const o = Object.assign(this.all.get(u) || {}, d); this.all.set(u, o); this.cb.peer(u, o); }
+/* ---------- Açık web: aracı sunucu ----------
+   Oyuncular birbirine doğrudan bağlanmaz, ikisi de dışarıya güvenli bir WebSocket açar. Böylece farklı ev, okul ya da mobil ağlarda da
+   buluşurlar. Birkaç bağımsız herkese açık MQTT sunucusuna aynı anda bağlanılır; birinin çalışması yeter. İletiler oda kodundan
+   türetilen anahtarla şifrelenir, sunucu içeriği okuyamaz. Merkez bir oyuncu yok, kim ayrılırsa ayrılsın oda sürer. */
+const BROKERS = () => window.TA_RELAY || [{ u: 'wss://public.cloud.shiftr.io:443/mqtt', n: 'public', p: 'public' }, { u: 'wss://broker.emqx.io:8084/mqtt' }, { u: 'wss://broker.hivemq.com:8884/mqtt' }, { u: 'wss://test.mosquitto.org:8081/mqtt' }];
+const enc = new TextEncoder(), dec = new TextDecoder();
+class Mqtt { // MQTT 3.1.1, yalnız gereken kadarı: bağlan, abone ol, yayınla (QoS 0)
+  constructor(cfg, topic, onmsg, onstate) { Object.assign(this, { cfg, topic, onmsg, onstate, ready: false, dead: false, tries: 0, buf: new Uint8Array(0), rx: 0 }); this.connect(); }
+  str(s) { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; }
+  packet(type, head, body = new Uint8Array(0)) { let n = head.length + body.length; const len = []; do { let b = n % 128; n = n >> 7; if (n) b |= 128; len.push(b); } while (n); const o = new Uint8Array(1 + len.length + head.length + body.length); o[0] = type; o.set(len, 1); o.set(head, 1 + len.length); o.set(body, 1 + len.length + head.length); return o; }
+  put(p) { if (this.ws && this.ws.readyState === 1) { this.ws.send(p); return true; } return false; }
   connect() {
-    return new Promise(async (ok, no) => {
-      let set = false; const fail = e => { if (set) return; set = true; clearTimeout(t); this.perr = null; no(e instanceof NetErr ? e : new NetErr('baglanti')); }, t = setTimeout(() => fail(new NetErr('baglanti')), 20000);
-      try { if (!this.p || this.p.destroyed || this.p.disconnected || this.host) { this.p?.destroy(); this.p = await this.peer(); } } catch (e) { return fail(e); } if (this.dead) return fail(new NetErr('iptal')); this.host = false;
-      this.perr = e => { if (e.type === 'peer-unavailable') fail(new NetErr('yok')); else if (['network', 'server-error', 'socket-error'].includes(e.type)) fail(new NetErr('sunucu')); };
-      const c = this.p.connect(PRE + this.code, { reliable: true, serialization: 'json' }); c.on('open', () => { c.seen = Date.now(); c.send({ t: 'hi', u: this.uid, d: this.mine }); });
-      c.on('data', m => { c.seen = Date.now(); if (!m || typeof m !== 'object') return; if (m.t === 'dolu') { fail(new NetErr('kalabalik')); return c.close(); }
-        if (m.t === 'all') { this.link = c; this.hostId = clean(m.host, 12); const seen = new Set(); for (const u in m.peers) if (u !== this.uid) { seen.add(u); this.merge(u, this.pick(m.peers[u] || {})); } for (const u of [...this.all.keys()]) if (!seen.has(u)) this.gone(u); if (!set) { set = true; clearTimeout(t); ok(); } }
-        else if (m.t === 'm') { for (const u in m.m || {}) if (u !== this.uid) this.merge(u, this.pick(m.m[u] || {})); } else if (m.t === 'x') this.gone(m.u); });
-      const bye = () => { if (!set) return fail(new NetErr('baglanti')); if (this.link === c) { this.link = null; if (!this.dead) this.recover(); } }; c.on('close', bye); c.on('error', bye);
-    });
+    if (this.dead) return; let ws; this.buf = new Uint8Array(0); this.rx = Date.now(); try { ws = this.ws = new WebSocket(this.cfg.u, ['mqtt']); } catch { return this.again(); } ws.binaryType = 'arraybuffer';
+    ws.onopen = () => { const c = this.cfg, f = 2 | (c.n ? 128 : 0) | (c.p ? 64 : 0); this.put(this.packet(0x10, [...this.str('MQTT'), 4, f, 0, 45, ...this.str('ta6' + Math.random().toString(36).slice(2, 14)), ...(c.n ? this.str(c.n) : []), ...(c.p ? this.str(c.p) : [])])); };
+    ws.onmessage = e => { this.rx = Date.now(); const a = new Uint8Array(e.data), b = new Uint8Array(this.buf.length + a.length); b.set(this.buf); b.set(a, this.buf.length); this.buf = b; this.read(); };
+    ws.onclose = () => { if (this.ws !== ws) return; this.ws = null; this.up(false); this.again(); }; ws.onerror = () => {};
   }
-  /* Kurucu gitti: kalanlardan biri aynı kodu üstlenir, ötekiler ona bağlanır */
-  async recover() {
-    if (this.busy) return; this.busy = true; this.cb.status('kopuk'); if (this.hostId) this.gone(this.hostId); const order = [this.uid, ...this.all.keys()].sort(), me = order.indexOf(this.uid);
-    for (let k = 0; k < 24 && !this.dead; k++) {
-      if (k % Math.max(1, Math.min(4, order.length)) === me % 4 || k > 12 && Math.random() < .3) { try { await this.serve(); if (this.dead) break; const keep = [...this.all.keys()]; setTimeout(() => { if (this.host) for (const u of keep) if (!this.conns.has(u)) this.gone(u); }, 20000); this.busy = false; return this.cb.status('kurucu'); } catch {} }
-      if (this.dead) break; try { await this.connect(); this.busy = false; return this.cb.status('bagli'); } catch (e) { if (e.code === 'kalabalik') break; } await wait(500 + Math.random() * 900);
+  again() { if (!this.dead) setTimeout(() => { if (!this.ws) this.connect(); }, Math.min(15000, 1500 * 2 ** this.tries++)); }
+  up(v) { if (this.ready !== v) { this.ready = v; if (v) this.tries = 0; this.onstate(); } }
+  read() {
+    for (;;) {
+      const b = this.buf; let n = 0, k = 0, i = 1; for (; ; i++, k += 7) { if (i >= b.length) return; n |= (b[i] & 127) << k; if (!(b[i] & 128)) break; if (k > 21) return this.ws.close(); } i++; if (n > 65536) return this.ws.close(); if (b.length < i + n) return; const t = b[0] >> 4, d = b.subarray(i, i + n); this.buf = b.slice(i + n);
+      if (t === 2) { if (d[1] !== 0) { this.tries = 9; return this.ws.close(); } this.put(this.packet(0x82, [0, 1, ...this.str(this.topic), 0])); } else if (t === 9) this.up(d[2] !== 128); else if (t === 3) { const L = d[0] << 8 | d[1]; this.onmsg(d.slice(2 + L)); }
     }
-    this.busy = false; if (!this.dead) { this.leave(); this.cb.status('bitti'); }
   }
-  tick() { const now = Date.now(); if (this.host) { for (const c of [...this.conns.values()]) if (now - c.seen > 10000) { this.drop(c); try { c.close(); } catch {} } this.cast({ t: 'p' }); } else if (this.link) { if (now - this.link.seen > 10000) { const c = this.link; this.link = null; try { c.close(); } catch {} this.recover(); } else if (this.link.open) this.link.send({ t: 'p' }); } }
-  flush() { if (this.host && Object.keys(this.out).length) { const o = this.out; this.out = {}; for (const [u, c] of this.conns) { if (!c.open) continue; const m = {}; let any = false; for (const k in o) if (k !== u) { m[k] = o[k]; any = true; } if (any) try { c.send({ t: 'm', m }); } catch {} } } }
-  presence(patch) { Object.assign(this.mine, patch); if (this.host) this.out[this.uid] = Object.assign(this.out[this.uid] || {}, patch); else if (this.link?.open) try { this.link.send({ t: 'd', d: patch }); } catch {} this.flush(); }
-  leave() { this.dead = true; clearInterval(this.beat); try { this.flush(); this.link?.close(); for (const c of this.conns.values()) c.close(); } catch {} const p = this.p; setTimeout(() => p?.destroy(), 150); this.conns.clear(); this.all.clear(); }
+  publish(body) { return this.ready && this.put(this.packet(0x30, this.str(this.topic), body)); }
+  tick(now) { if (!this.ws) return; if (now - this.rx > 40000) { const w = this.ws; this.ws = null; try { w.close(); } catch {} this.up(false); this.again(); } else if (now - this.rx > 15000 && this.ready) this.put(new Uint8Array([0xc0, 0])); }
+  close() { this.dead = true; this.ready = false; const w = this.ws; this.ws = null; try { if (w?.readyState === 1) w.send(new Uint8Array([0xe0, 0])); w?.close(); } catch {} }
+}
+/* Arka plandaki sekmede de düzenli çalışan saat */
+const ticker = (fn, ms) => { try { const w = new Worker(URL.createObjectURL(new Blob([`setInterval(()=>postMessage(0),${ms})`], { type: 'text/javascript' }))); w.onmessage = fn; return () => w.terminate(); } catch { const t = setInterval(fn, ms); return () => clearInterval(t); } };
+class RelayRoom {
+  constructor(cb) { this.cb = cb; this.uid = Math.random().toString(36).slice(2, 12); this.boot = Date.now(); this.mine = {}; this.out = null; this.q = 0; this.all = new Map(); this.links = []; this.dead = false; this.tx = this.rxq = Promise.resolve(); this.last = 0; this.full = 0; this.downAt = 0; }
+  async open(code, asHost) {
+    if (!window.WebSocket || !crypto?.subtle) throw new NetErr('tarayici'); this.host = asHost;
+    const base = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits']), bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('titanik-atolyesi-6'), iterations: 100000 }, base, 384)); this.key = await crypto.subtle.importKey('raw', bits.slice(16), 'AES-GCM', false, ['encrypt', 'decrypt']);
+    if (this.dead) throw new NetErr('iptal'); const topic = 'titanik-atolyesi/6/' + [...bits.slice(0, 16)].map(v => v.toString(16).padStart(2, '0')).join('');
+    this.links = BROKERS().map((c, i) => new Mqtt(c, topic, b => this.receive(b, i), () => this.state())); this.stopTick = ticker(() => this.tick(), 160);
+    const until = async (f, ms) => { const t = Date.now(); while (!this.dead && Date.now() - t < ms) { if (f()) return true; await wait(80); } return false; };
+    if (!await until(() => this.links.some(l => l.ready), 15000)) throw new NetErr(this.dead ? 'iptal' : 'sunucu');
+    if (asHost) { for (let k = 0; k < 3 && !this.all.size; k++) { this.emit({ hi: 1 }, true); await until(() => this.all.size, 500); } if (this.all.size) throw new NetErr('dolu'); }
+    else { const t = Date.now(); let any = false; while (!any && !this.dead && Date.now() - t < 12000) { this.emit({ hi: 1 }, true); any = await until(() => [...this.all.values()].some(o => o.d.v), 1300); } if (this.dead) throw new NetErr('iptal'); if (!any) throw new NetErr('yok'); await until(() => false, 350); if (this.all.size >= MAX) throw new NetErr('kalabalik'); }
+    this.opened = true;
+  }
+  state() { const up = this.links.some(l => l.ready); if (!this.opened) return; if (!up && !this.downAt) this.downAt = Date.now(); else if (up && this.downAt) { const long = this.warned; this.downAt = 0; this.warned = false; this.sendFull(true); if (long) this.cb.status('bagli'); } }
+  emit(m, all) {
+    if (this.dead) return; m.u = this.uid; m.n = this.boot; m.q = ++this.q; const s = enc.encode(JSON.stringify(m)); if (s.length > 5000) return;
+    this.tx = this.tx.then(async () => { const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, this.key, s)), b = new Uint8Array(12 + c.length); b.set(iv); b.set(c, 12); const best = all ? -1 : this.best(); this.links.forEach((l, i) => { if (best < 0 || best === i) l.publish(b); }); }).catch(() => {});
+  }
+  best() { const now = Date.now(); if (!this.all.size) return -1; return this.links.findIndex((l, i) => l.ready && [...this.all.values()].every(o => now - (o.via[i] || 0) < 9000)); } // herkesin duyulduğu tek sunucu yeter
+  receive(b, i) { if (b.length < 29 || b.length > 6000) return; this.rxq = this.rxq.then(async () => { const s = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, this.key, b.slice(12)); if (!this.dead) this.take(JSON.parse(dec.decode(s)), i); }).catch(() => {}); }
+  take(m, i) {
+    if (!m || typeof m !== 'object') return; const u = clean(m.u, 12); if (!u || u === this.uid) return; let o = this.all.get(u); const now = Date.now();
+    if (m.x) { if (o && num(m.n) === o.n) { this.all.delete(u); this.cb.left(u); } return; } if (m.hi) { this.wantFull = true; if (!m.d) return; }
+    if (!o) { if (!m.f || this.all.size >= MAX + 2) return; o = { d: {}, q: 0, n: num(m.n), via: {} }; this.all.set(u, o); } if (num(m.n) !== o.n) { if (num(m.n) < o.n) return; o.n = num(m.n); o.q = 0; }
+    o.seen = now; o.via[i] = now; if (num(m.q) <= o.q || !m.d) return; o.q = num(m.q); Object.assign(o.d, this.pick(m.d)); this.cb.peer(u, o.d);
+  }
+  pick(d) { const o = {}; if (!d || typeof d !== 'object') return o; let n = 0; for (const k of KEYS) if (k in d) { const j = JSON.stringify(d[k] ?? null); if ((n += j.length) > 4000) break; o[k] = d[k]; } return o; }
+  sendFull(now) { if (!this.mine.v) return; const t = Date.now(); if (!now && t - this.full < 500) return; this.full = this.last = t; this.wantFull = false; this.out = null; this.emit({ f: 1, d: this.mine }, true); }
+  tick() {
+    if (this.dead) return; const now = Date.now(); for (const l of this.links) l.tick(now); if (!this.opened) return;
+    for (const [u, o] of this.all) if (now - o.seen > 15000 && !this.downAt) { this.all.delete(u); this.cb.left(u); }
+    if (this.downAt && now - this.downAt > 4000 && !this.warned) { this.warned = true; this.cb.status('kopuk'); } if (this.downAt && now - this.downAt > 90000) { this.leave(); return this.cb.status('bitti'); }
+    if (this.wantFull || now - this.full > 4000) this.sendFull(); else this.flush();
+  }
+  flush() { const now = Date.now(); if (this.out && this.opened && now - this.last >= 150) { const d = this.out; this.out = null; this.last = now; this.emit({ d }, 'b' in d || 't' in d); } }
+  presence(patch) { Object.assign(this.mine, patch); if (!this.full && this.mine.v) return this.sendFull(true); this.out = Object.assign(this.out || {}, patch); if ('b' in patch) this.last = 0; this.flush(); }
+  owner() { return this.host || ![...this.all.values()].some(o => o.d.o) && [...this.all.keys()].every(u => u > this.uid); }
+  leave() { if (this.dead) return; if (this.opened) this.emit({ x: 1 }, true); this.dead = true; this.stopTick?.(); this.all.clear(); const L = this.links; this.tx.finally(() => setTimeout(() => L.forEach(l => l.close()), 60)); }
 }
 /* ---------- Claude içinde: sayfanın ortak odası, kod başına ayrı oda ---------- */
 class ClaudeRoom {
@@ -81,9 +103,9 @@ class ClaudeRoom {
 
 TA.Net = {
   on: false, code: '', peers: new Map(), t: 0, sent: {}, newCode, fixCode, max: MAX, clean,
-  hosting() { return !!this.tr?.host; },
+  hosting() { return !!(this.tr?.owner ? this.tr.owner() : this.tr?.host); },
   async start(code, asHost, cb) {
-    this.stop(); this.cb = cb; const tr = this.tr = new (window.claude?.use ? ClaudeRoom : PeerRoom)({ peer: (u, q) => { if (this.tr === tr) this.take(u, q); }, left: u => { if (this.tr === tr && this.peers.has(u)) { const o = this.peers.get(u); this.peers.delete(u); cb.left(o); } }, status: s => { if (this.tr !== tr) return; if (s === 'bitti') this.on = false; if (s !== 'kopuk') this.sent = {}; cb.status(s); } });
+    this.stop(); this.cb = cb; const tr = this.tr = new (inClaude ? ClaudeRoom : RelayRoom)({ peer: (u, q) => { if (this.tr === tr) this.take(u, q); }, left: u => { if (this.tr === tr && this.peers.has(u)) { const o = this.peers.get(u); this.peers.delete(u); cb.left(o); } }, status: s => { if (this.tr !== tr) return; if (s === 'bitti') this.on = false; if (s !== 'kopuk') this.sent = {}; cb.status(s); } });
     try { await tr.open(code, asHost); } catch (e) { if (this.tr === tr) { this.tr = null; this.peers.clear(); } tr.leave(); throw e instanceof NetErr ? e : new NetErr('baglanti'); }
     if (this.tr !== tr) { tr.leave(); throw new NetErr('iptal'); } this.code = code; this.on = true; this.sent = {};
   },

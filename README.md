@@ -8,7 +8,7 @@ Tarayıcıda oynanan 3D gemi yapım oyunu. Titanik'i 269 metre boyunda, 530 par�
 
 ## Birlikte oynama
 
-Oda kuran beş harflik bir kod alır, arkadaşları **Koda katıl** ile girer. Oyuncular birbirine WebRTC ile bağlanır. Tanışma için ücretsiz [PeerJS](https://peerjs.com) sunucusu kullanılır.
+Oda kuran beş harflik bir kod alır, arkadaşları **Koda katıl** ile girer. Oyuncular doğrudan bağlanmaz. Durumları, oda kodundan türetilen anahtarla şifrelenip herkese açık ücretsiz MQTT sunucularından (shiftr.io, EMQX, HiveMQ, Mosquitto) geçer.
 
 ## Bilgisayarda açma
 
@@ -17,5 +17,4 @@ Oda kuran beş harflik bir kod alır, arkadaşları **Koda katıl** ile girer. O
 ## Kullanılan kaynaklar
 
 - [three.js](https://threejs.org) r160 (MIT)
-- [PeerJS](https://peerjs.com) 1.5.5 (MIT)
 - League Gothic ve Libre Franklin yazı tipleri (SIL Open Font License 1.1)
