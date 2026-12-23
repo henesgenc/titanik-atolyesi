@@ -39,6 +39,10 @@ S.chime = safe(t => { [523, 659, 784, 1047].forEach((f, i) => tone(f, t + i * .0
 S.fanfare = safe(t => { [[392, 0], [523, .16], [659, .32], [784, .48], [659, .7], [784, .84], [1047, 1.0]].forEach(([f, d]) => { tone(f, t + d, .7, .12, 'triangle'); tone(f / 2, t + d, .7, .08, 'sine'); }); });
 S.step = safe((t, wood) => { noise(t, .06, .05 + Math.random() * .03, wood ? 420 : 260, 1.1); tone(wood ? 130 : 85, t, .06, .05, 'sine', .7); });
 S.lock = safe(t => { for (let i = 0; i < 2; i++) { noise(t + i * .05, .03, .45, 2600, 1.4); tone(1900 - i * 500, t + i * .05, .07, .12, 'triangle'); } tone(120, t, .1, .3, 'sine', .6); });
+S.ratchet = safe(t => { noise(t, .014, .3, 3400, 3); tone(2300, t, .02, .05, 'triangle'); });
+S.strip = safe(t => { noise(t, .22, .5, 1800, .8); tone(700, t, .25, .16, 'sawtooth', .35); });
+S.coin = safe(t => { tone(1250, t, .12, .16, 'triangle'); tone(1870, t + .08, .3, .16, 'triangle'); });
+S.refill = safe(t => { noise(t, .5, .22, 5200, .5, 'highpass'); for (let i = 0; i < 6; i++) noise(t + .05 + i * .06, .03, .25, 2600 + i * 200, 2); });
 S.click = safe(t => noise(t, .025, .2, 2600, 2));
 S.spark = safe(t => { noise(t, .12, .2, 6000, .5, 'highpass'); tone(1200, t, .1, .06, 'sawtooth', .4); });
 S.snip = safe(t => { noise(t, .05, .4, 4200, 1.2); noise(t + .09, .06, .5, 5200, 1.2); });

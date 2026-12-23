@@ -1,8 +1,10 @@
 # Titanik Atölyesi
 
-Tarayıcıda oynanan 3D gemi yapım oyunu. Titanik'i 269 metre boyunda, 530 parçayı vinçle hizalayıp cıvatalayarak kurarsın.
+Tarayıcıda oynanan 3D gemi yapım oyunu. Titanik'i 269 metre boyunda, 530 parçayı vinçle yuvasına sürüp asılıyken cıvatalayarak kurarsın.
 
 - **Tek başına** ya da **oda koduyla** en çok sekiz kişi
+- Yük, gemi ve sepet katı: hiçbir parça ötekinin içinden geçmez
+- Alet duvarı, alet kemeri, yevmiye, yükseltme ve yetenekler
 - Kurulum ve derleme yok: dosyalar olduğu gibi yayınlanır
 - İlerleme oyuncunun tarayıcısında saklanır
 

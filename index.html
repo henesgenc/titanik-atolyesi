@@ -53,7 +53,7 @@ body.fps #view{cursor:none}body.fps.free #view{cursor:grab}
 </style>
 <section id="title">
   <div>
-    <div><h1>Titanik Atölyesi</h1><p>269 metrelik gemi, bire bir ölçekte. Parçayı vince bağla, yuvasına hizala, cıvatalarını sık. Tek başına ya da arkadaşlarınla.</p></div>
+    <div><h1>Titanik Atölyesi</h1><p>269 metrelik gemi, bire bir ölçekte. Aletini kemerine tak, parçayı vinçle yuvasına sür, asılıyken cıvatala. Tek başına ya da arkadaşlarınla.</p></div>
     <div class="go">
       <div id="loading"><p id="loadt">Salon hazırlanıyor</p><div id="load"><i></i></div></div>
       <button class="btn" id="resume" hidden></button>
@@ -79,6 +79,14 @@ body.fps #view{cursor:none}body.fps.free #view{cursor:grab}
 #aim.hot i{transform:scale(1.7);background:#ffe08a}#aim.ok i{transform:scale(1.7);background:#6df0a6}#aim.bad i{transform:scale(1.7);background:#ff8d84}
 #ring{position:absolute;left:-34px;top:-34px;width:68px;height:68px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px rgba(8,28,23,.7),inset 0 0 0 2px rgba(8,28,23,.4)}#ring.now{border-color:#7dffb0}
 #mark{position:absolute;left:-34px;top:-34px;width:68px;height:68px;border-radius:50%;border:2px dashed rgba(255,255,255,.9)}
+#tork{position:absolute;left:-46px;top:-46px;width:92px;height:92px;border-radius:50%;-webkit-mask:radial-gradient(circle,transparent 32px,#000 33px);mask:radial-gradient(circle,transparent 32px,#000 33px)}
+#belt{position:fixed;z-index:9;left:var(--sl);bottom:calc(16px + var(--sb));padding:8px 10px;display:grid;gap:6px;width:max-content}
+#belt .sl{display:flex;gap:6px}#belt .sl>*{position:relative;width:50px;height:50px;border-radius:7px;display:grid;place-items:center;background:#e7ece6;color:var(--gr)}#belt .sl>i{background:repeating-linear-gradient(135deg,#e2e8e2 0 5px,#d6ded7 5px 10px)}
+#belt .sl b{position:absolute;left:4px;top:2px;font:700 12px/1.2 "Libre Franklin",Arial,sans-serif;color:var(--mute)}#belt svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#belt .sl button[aria-pressed=true]{background:var(--gr);color:#fff}#belt .sl button[aria-pressed=true] b{color:#d5e4dc}
+#belt .ct{display:grid;grid-template-columns:repeat(2,auto);gap:1px 14px;text-align:left;font-size:13px;font-weight:500;color:var(--mute);line-height:1.45;padding:2px 4px}#belt .ct b{color:var(--ink);font-variant-numeric:tabular-nums}#belt .ct .z b{color:var(--red)}#belt .lv{position:relative;padding-bottom:3px}#belt .lv u{position:absolute;left:0;bottom:0;height:3px;border-radius:2px;background:var(--gr);text-decoration:none}#belt .lv.n b{color:var(--red)}
+#dlg .seg.s2{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px}#dlg .shop li{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:11px 0;border-top:1px solid var(--line)}#dlg .shop{gap:0}#dlg .shop p{margin:2px 0 0;font-size:14px;color:var(--mute);line-height:1.4}#dlg .shop .btn{min-height:44px;padding:8px 14px;font-size:15px;white-space:nowrap}#dlg .shop .btn:disabled{opacity:.45;cursor:default}#dlg .shop em{font-style:normal;font-weight:700;color:var(--ok);font-size:14px;padding:0 10px}
+#dlg .pp{display:inline-flex;gap:3px;margin-left:10px;vertical-align:1px}#dlg .pp i{width:14px;height:7px;border-radius:2px;background:var(--line)}#dlg .pp i.d{background:var(--gr)}
 #prompt{position:fixed;z-index:9;left:0;right:0;margin:0 auto;top:calc(50% + 46px);width:max-content;max-width:calc(100vw - 32px);text-align:center;color:#fff;font-weight:600;font-size:16px;line-height:1.35;padding:8px 16px;border-radius:7px;background:rgba(9,32,26,.82);pointer-events:none}
 kbd{display:inline-block;min-width:24px;padding:1px 7px;border-radius:5px;background:var(--en);color:var(--ink);font:700 14px/1.5 "Libre Franklin",Arial,sans-serif;text-align:center;margin-right:3px;box-shadow:0 2px 0 #9fb0a7}
 #held{position:fixed;z-index:9;left:0;right:0;margin:0 auto;bottom:calc(16px + var(--sb));width:max-content;max-width:calc(100vw - 24px);display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;align-items:center;padding:11px 20px;font-size:14px;color:var(--mute);font-weight:500}
@@ -116,8 +124,8 @@ kbd{display:inline-block;min-width:24px;padding:1px 7px;border-radius:5px;backgr
 @media(max-width:560px){#level{top:200px;transform:none;right:10px;width:150px;grid-template-columns:96px 14px;padding:12px;gap:8px 10px}#level .tgt,#level .ht{height:96px}#lvT{font-size:13px}}
 .ic.wide{width:auto;padding:0 14px;display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.05}.ic.wide b{font:400 22px/1 "League Gothic",Impact,sans-serif;letter-spacing:.08em}.ic.wide span{font-size:12px;color:var(--mute)}
 #coach{position:fixed;z-index:9;left:50%;top:calc(182px + var(--st));transform:translateX(-50%);width:max-content;max-width:min(460px,calc(100vw - 32px));padding:13px 20px 14px;font-size:16px;font-weight:600;line-height:1.5;text-align:center}#coach small{display:block;color:var(--red);font-size:13px}
-#feed{position:fixed;z-index:9;left:calc(4px + var(--sl));bottom:calc(150px + var(--sb));width:min(340px,calc(100vw - 32px));display:grid;gap:4px;pointer-events:none}#feed p{justify-self:start;background:rgba(8,24,20,.82);color:#fff;padding:6px 11px;border-radius:6px;font-size:14px;line-height:1.35;overflow-wrap:anywhere;transition:opacity .5s}#feed .sys{color:#cfe0d8}#feed .old{opacity:0}
-#chat{position:fixed;z-index:12;left:calc(4px + var(--sl));bottom:calc(98px + var(--sb));width:min(400px,calc(100vw - 32px))}#chat input,#dlg input[type=text]{-webkit-user-select:text;user-select:text}#chat input{width:100%;min-height:46px;padding:8px 14px;border:0;border-radius:6px;font:500 16px "Libre Franklin",Arial,sans-serif;background:var(--en);color:var(--ink);box-shadow:inset 0 0 0 2px var(--gr)}
+#feed{position:fixed;z-index:9;left:calc(4px + var(--sl));bottom:calc(206px + var(--sb));width:min(340px,calc(100vw - 32px));display:grid;gap:4px;pointer-events:none}#feed p{justify-self:start;background:rgba(8,24,20,.82);color:#fff;padding:6px 11px;border-radius:6px;font-size:14px;line-height:1.35;overflow-wrap:anywhere;transition:opacity .5s}#feed .sys{color:#cfe0d8}#feed .old{opacity:0}
+#chat{position:fixed;z-index:12;left:calc(4px + var(--sl));bottom:calc(150px + var(--sb));width:min(400px,calc(100vw - 32px))}#chat input,#dlg input[type=text]{-webkit-user-select:text;user-select:text}#chat input{width:100%;min-height:46px;padding:8px 14px;border:0;border-radius:6px;font:500 16px "Libre Franklin",Arial,sans-serif;background:var(--en);color:var(--ink);box-shadow:inset 0 0 0 2px var(--gr)}
 @media(hover:none) and (pointer:coarse){#feed{bottom:auto;top:calc(250px + var(--st))}#chat{bottom:auto;top:calc(120px + var(--st))}}
 #dlg .fr{margin-top:16px;font-size:15px}#dlg .fr>b{display:block;margin-bottom:8px;font-weight:600}#dlg .fr .cols{margin-top:0;flex-wrap:wrap}
 #dlg .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#dlg .seg.s4{grid-template-columns:repeat(4,minmax(0,1fr))}#dlg .seg button{min-height:48px;padding:10px 8px;border-radius:6px;background:#e7ece6;text-align:center;font-size:15px}#dlg .seg span{display:block;font-size:13px;font-weight:500;color:var(--mute);margin-top:3px;line-height:1.3}#dlg .seg button[aria-pressed=true]{background:var(--gr);color:#fff}#dlg .seg button[aria-pressed=true] span{color:#d5e4dc}
@@ -129,6 +137,7 @@ kbd{display:inline-block;min-width:24px;padding:1px 7px;border-radius:5px;backgr
 @media(prefers-reduced-motion:reduce){#dlg .spin{background:var(--red)}}
 #tFly,#tUp,#tDown{bottom:calc(var(--h,62px) + 188px + var(--sb))}#tFly{left:calc(6px + var(--sl))}#tUp{left:calc(80px + var(--sl))}#tDown{left:calc(154px + var(--sl))}
 @media(max-width:560px){#sign{padding:9px 14px 10px;max-width:calc(100vw - 142px)}#sign h2{font-size:23px}#sign p{font-size:13px}.tools{gap:6px}#held{padding:8px 14px;gap:3px 10px}#held strong{font-size:20px}#prompt{font-size:15px;top:calc(50% + 40px)}#keys{gap:5px}#keys .btn{padding:6px 10px;font-size:13px}}
+
 </style>
 <header id="hud" hidden>
   <div id="sign" class="enamel"><h2 id="stName"></h2><p id="stInfo"></p><div id="dots" aria-hidden="true"></div></div>
@@ -139,7 +148,7 @@ kbd{display:inline-block;min-width:24px;padding:1px 7px;border-radius:5px;backgr
     <button class="ic" id="bMenu" aria-label="Menü" title="Menü (Esc)"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </header>
-<div id="aim" hidden><div id="mark" hidden></div><div id="ring" hidden></div><i></i></div>
+<div id="aim" hidden><div id="mark" hidden></div><div id="ring" hidden></div><div id="tork" hidden></div><i></i></div>
 <div id="way" hidden><i></i><b></b></div>
 <div id="level" class="enamel" hidden><div class="tgt"><i id="lvDot"></i></div><div class="ht"><i id="lvBar"></i></div><b id="lvT"></b></div>
 <div id="prompt" hidden role="status"></div>
@@ -147,6 +156,7 @@ kbd{display:inline-block;min-width:24px;padding:1px 7px;border-radius:5px;backgr
 <div id="feed" aria-live="polite"></div>
 <form id="chat" hidden><input id="chatI" type="text" maxlength="120" autocomplete="off" aria-label="Mesaj" placeholder="Odaya yaz, Enter ile gönder"></form>
 <div id="fx"></div>
+<section id="belt" class="enamel" hidden aria-label="Alet kemeri"></section>
 <section id="held" class="enamel" hidden></section>
 <div id="touch" hidden><div id="stick" aria-hidden="true"><i></i></div><button class="tb" id="tFly">Sepet</button><button class="tb" id="tUp" hidden>Yukarı</button><button class="tb" id="tDown" hidden>Aşağı</button><button class="tb" id="tHint">İpucu</button><button class="tb" id="tBack">Geri koy</button><button class="tb" id="tRot">Çevir</button><button class="tb" id="tAct">Al</button></div>
 <div id="fade"></div>
@@ -182,16 +192,22 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 #dlg ul{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:9px}#dlg li{display:grid;grid-template-columns:132px minmax(0,1fr);gap:12px;font-size:15px;line-height:1.4}#dlg li b{font-weight:700}
 #dlg .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}#dlg .sum div{background:#e7ece6;border-radius:6px;padding:12px;font-size:14px;color:var(--mute)}#dlg .sum b{white-space:nowrap;display:block;font:400 clamp(30px,9vw,38px)/1 "League Gothic",Impact,sans-serif;color:var(--ink)}
 @media(max-width:480px){#dlg>div{padding:22px 20px}#dlg h2{font-size:35px}#dlg li{grid-template-columns:104px minmax(0,1fr)}#dlg .sum div{padding:10px 9px;font-size:13px}}
+@media(min-width:1240px){#coach{top:calc(16px + var(--st));left:52.5%}#toast{top:calc(146px + var(--st))}}
+@media(max-width:1000px){#belt{bottom:auto;top:calc(136px + var(--st));padding:6px 7px}#belt .sl>*{width:44px;height:44px}#belt svg{width:27px;height:27px}#belt .ct{font-size:12px;gap:0 10px}#coach{top:calc(258px + var(--st))}#toast{top:calc(262px + var(--st))}#level{top:calc(136px + var(--st))!important;transform:none!important}}
+@media(max-width:1000px){body:has(#level:not([hidden])) #coach{top:calc(320px + var(--st))}}
+@media(max-width:480px){#dlg .sum b{font-size:26px;white-space:nowrap}}
 </style>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="dlg" hidden role="dialog" aria-modal="true"><div class="enamel" id="dlgB"></div></div>
 
 <script src="lib/three.min.js"></script>
-<script src="js/real.js?v=6"></script>
-<script src="js/ship.js?v=6"></script>
-<script src="js/hall.js?v=6"></script>
-<script src="js/sfx.js?v=6"></script>
-<script src="js/net.js?v=6"></script>
-<script src="js/game.js?v=6"></script>
+<script src="js/real.js?v=7"></script>
+<script src="js/ship.js?v=7"></script>
+<script src="js/solid.js?v=7"></script>
+<script src="js/hall.js?v=7"></script>
+<script src="js/tools.js?v=7"></script>
+<script src="js/sfx.js?v=7"></script>
+<script src="js/net.js?v=7"></script>
+<script src="js/game.js?v=7"></script>
 </body>
 </html>
