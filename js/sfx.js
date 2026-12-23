@@ -43,6 +43,14 @@ S.ratchet = safe(t => { noise(t, .014, .3, 3400, 3); tone(2300, t, .02, .05, 'tr
 S.strip = safe(t => { noise(t, .22, .5, 1800, .8); tone(700, t, .25, .16, 'sawtooth', .35); });
 S.coin = safe(t => { tone(1250, t, .12, .16, 'triangle'); tone(1870, t + .08, .3, .16, 'triangle'); });
 S.refill = safe(t => { noise(t, .5, .22, 5200, .5, 'highpass'); for (let i = 0; i < 6; i++) noise(t + .05 + i * .06, .03, .25, 2600 + i * 200, 2); });
+S.horn = safe((t, v = 1) => { for (const f of [311, 392]) tone(f, t, .55, .1 * v, 'sawtooth', .98); });
+/* Dans müziği: her vuruşta bir kez çağrılır. k: dans, n: vuruş sırası, v: ses */
+S.beat = safe((t, k, n, v = 1) => {
+  if (k === 1) { const b = n % 8, q = .306; tone(b % 2 ? 0 : 92, t, .16, b % 2 ? 0 : .5 * v, 'sine', .45); if (b % 2) noise(t, .09, .3 * v, 1900, .8); noise(t + q / 2, .03, .12 * v, 7000, .7, 'highpass'); const bass = [55, 55, 82.4, 73.4, 65.4, 65.4, 98, 82.4][(n >> 0) % 8]; tone(bass * 2, t + q / 2, .13, .16 * v, 'sawtooth', .98); if (n % 4 < 2) for (const f of [[220, 277.2, 329.6], [261.6, 329.6, 392]][(n >> 3) % 2]) tone(f, t, .1, .045 * v, 'square', 1); }
+  else if (k === 2) { const R = [0, 2, 3, 5, 3, 2, 0, -2, 0, 3, 5, 7, 5, 3, 2, 0], f = 440 * 2 ** (R[(n * 3) % 16] / 12); for (let i = 0; i < 3; i++) { const g = 440 * 2 ** (R[(n * 3 + i) % 16] / 12); tone(g, t + i * .079, .085, .11 * v, 'sawtooth', 1); tone(g * 1.498, t + i * .079, .085, .05 * v, 'sawtooth', 1); } tone(n % 2 ? 130 : 88, t, .1, .28 * v, 'sine', .6); }
+  else { const R = [0, 3, 5, 7, 5, 3, 2, 0, -2]; tone(n % 9 === 0 || n % 9 === 4 ? 70 : 105, t, .3, (n % 9 === 0 ? .55 : .24) * v, 'sine', .6); const f = 293.7 * 2 ** (R[n % 9] / 12); tone(f, t, .62, .09 * v, 'square', 1); tone(f * 1.003, t + .02, .6, .06 * v, 'sawtooth', 1); }
+});
+S.clap = safe((t, v = 1) => { noise(t, .035, .4 * v, 1500, 1.1); noise(t + .008, .05, .25 * v, 2600, .8); });
 S.click = safe(t => noise(t, .025, .2, 2600, 2));
 S.spark = safe(t => { noise(t, .12, .2, 6000, .5, 'highpass'); tone(1200, t, .1, .06, 'sawtooth', .4); });
 S.snip = safe(t => { noise(t, .05, .4, 4200, 1.2); noise(t + .09, .06, .5, 5200, 1.2); });

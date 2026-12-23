@@ -53,7 +53,7 @@ body.fps #view{cursor:none}body.fps.free #view{cursor:grab}
 </style>
 <section id="title">
   <div>
-    <div><h1>Titanik Atölyesi</h1><p>269 metrelik gemi, bire bir ölçekte. Aletini kemerine tak, parçayı vinçle yuvasına sür, asılıyken cıvatala. Tek başına ya da arkadaşlarınla.</p></div>
+    <div><h1>Titanik Atölyesi</h1><p>269 metrelik gemi, bire bir ölçekte. Aletini kemerine tak, vincini sür, istiften parça al, asılıyken cıvatala. Tek başına ya da arkadaşlarınla.</p></div>
     <div class="go">
       <div id="loading"><p id="loadt">Salon hazırlanıyor</p><div id="load"><i></i></div></div>
       <button class="btn" id="resume" hidden></button>
@@ -135,6 +135,7 @@ kbd{display:inline-block;min-width:24px;padding:1px 7px;border-radius:5px;backgr
 #dlg .spin{height:8px;border-radius:4px;margin-top:20px;background:linear-gradient(90deg,var(--line) 35%,var(--red) 50%,var(--line) 65%) 0 0/300% 100%;animation:spin 1.4s linear infinite}@keyframes spin{from{background-position:150% 0}to{background-position:0 0}}
 @media(max-width:560px){#coach{top:calc(186px + var(--st));font-size:15px;padding:10px 14px}#dlg .seg{gap:6px}#dlg .seg button{padding:9px 5px;font-size:14px}#dlg .seg span{font-size:12px}#dlg .code i{height:72px;font-size:50px}.ic.wide{padding:0 9px}#hud:has(#bRoom:not([hidden])) #sign{max-width:calc(100vw - 130px)}#hud:has(#bRoom:not([hidden])) .tools{flex-wrap:wrap;justify-content:flex-end;width:106px}}
 @media(prefers-reduced-motion:reduce){#dlg .spin{background:var(--red)}}
+#tCtl{right:calc(28px + var(--sr));bottom:calc(var(--h,62px) + 212px + var(--sb))}#tCtl.on{background:var(--gr);color:#fff}
 #tFly,#tUp,#tDown{bottom:calc(var(--h,62px) + 188px + var(--sb))}#tFly{left:calc(6px + var(--sl))}#tUp{left:calc(80px + var(--sl))}#tDown{left:calc(154px + var(--sl))}
 @media(max-width:560px){#sign{padding:9px 14px 10px;max-width:calc(100vw - 142px)}#sign h2{font-size:23px}#sign p{font-size:13px}.tools{gap:6px}#held{padding:8px 14px;gap:3px 10px}#held strong{font-size:20px}#prompt{font-size:15px;top:calc(50% + 40px)}#keys{gap:5px}#keys .btn{padding:6px 10px;font-size:13px}}
 
@@ -158,7 +159,8 @@ kbd{display:inline-block;min-width:24px;padding:1px 7px;border-radius:5px;backgr
 <div id="fx"></div>
 <section id="belt" class="enamel" hidden aria-label="Alet kemeri"></section>
 <section id="held" class="enamel" hidden></section>
-<div id="touch" hidden><div id="stick" aria-hidden="true"><i></i></div><button class="tb" id="tFly">Sepet</button><button class="tb" id="tUp" hidden>Yukarı</button><button class="tb" id="tDown" hidden>Aşağı</button><button class="tb" id="tHint">İpucu</button><button class="tb" id="tBack">Geri koy</button><button class="tb" id="tRot">Çevir</button><button class="tb" id="tAct">Al</button></div>
+<div id="ges" class="enamel" hidden role="group" aria-label="Hareketler"></div>
+<div id="touch" hidden><div id="stick" aria-hidden="true"><i></i></div><button class="tb" id="tFly">Sepet</button><button class="tb" id="tUp" hidden>Yukarı</button><button class="tb" id="tDown" hidden>Aşağı</button><button class="tb" id="tCtl" hidden>Vinç</button><button class="tb" id="tGes">Hareket</button><button class="tb" id="tHint">İpucu</button><button class="tb" id="tBack">Geri koy</button><button class="tb" id="tRot">Çevir</button><button class="tb" id="tAct">Al</button></div>
 <div id="fade"></div>
 
 <style>
@@ -196,18 +198,24 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 @media(max-width:1000px){#belt{bottom:auto;top:calc(136px + var(--st));padding:6px 7px}#belt .sl>*{width:44px;height:44px}#belt svg{width:27px;height:27px}#belt .ct{font-size:12px;gap:0 10px}#coach{top:calc(258px + var(--st))}#toast{top:calc(262px + var(--st))}#level{top:calc(136px + var(--st))!important;transform:none!important}}
 @media(max-width:1000px){body:has(#level:not([hidden])) #coach{top:calc(320px + var(--st))}}
 @media(max-width:480px){#dlg .sum b{font-size:26px;white-space:nowrap}}
+#ges{position:fixed;z-index:14;left:50%;transform:translateX(-50%);bottom:calc(76px + var(--sb));padding:8px;display:grid;grid-template-columns:repeat(8,auto);gap:6px;width:max-content;max-width:calc(100vw - 24px)}#ges[hidden]{display:none}#ges button{min-height:46px;padding:8px 13px;border-radius:7px;background:#e7ece6;color:var(--ink);font-weight:600;font-size:15px;white-space:nowrap}#ges button:hover,#ges button:focus-visible{background:var(--gr);color:#fff}#ges kbd{margin-right:7px}
+#tGes{left:calc(6px + var(--sl));bottom:calc(var(--h,62px) + 262px + var(--sb))}
+@media(max-width:1000px){#ges{grid-template-columns:repeat(4,1fr);width:calc(100vw - 24px);bottom:auto;top:calc(300px + var(--st))}#ges button{padding:8px 4px;font-size:14px;text-align:center}}
 </style>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="dlg" hidden role="dialog" aria-modal="true"><div class="enamel" id="dlgB"></div></div>
 
 <script src="lib/three.min.js"></script>
-<script src="js/real.js?v=7"></script>
-<script src="js/ship.js?v=7"></script>
-<script src="js/solid.js?v=7"></script>
-<script src="js/hall.js?v=7"></script>
-<script src="js/tools.js?v=7"></script>
-<script src="js/sfx.js?v=7"></script>
-<script src="js/net.js?v=7"></script>
-<script src="js/game.js?v=7"></script>
+<script src="js/real.js?v=8"></script>
+<script src="js/ship.js?v=8"></script>
+<script src="js/solid.js?v=8"></script>
+<script src="js/gestures.js?v=8"></script>
+<script src="js/hall.js?v=8"></script>
+<script src="js/tools.js?v=8"></script>
+<script src="js/hands.js?v=8"></script>
+<script src="js/yard.js?v=8"></script>
+<script src="js/sfx.js?v=8"></script>
+<script src="js/net.js?v=8"></script>
+<script src="js/game.js?v=8"></script>
 </body>
 </html>

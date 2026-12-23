@@ -4,6 +4,9 @@ Tarayıcıda oynanan 3D gemi yapım oyunu. Titanik'i 269 metre boyunda, 530 par�
 
 - **Tek başına** ya da **oda koduyla** en çok sekiz kişi
 - Yük, gemi ve sepet katı: hiçbir parça ötekinin içinden geçmez
+- Dört köprülü vinç, her birinin kendi kumandası
+- Parçalar sac atölyesinden konveyörle, kamyonla ve blok taşıyıcıyla gelir
+- El sallama, dans, horon, zeybek gibi hareketler
 - Alet duvarı, alet kemeri, yevmiye, yükseltme ve yetenekler
 - Kurulum ve derleme yok: dosyalar olduğu gibi yayınlanır
 - İlerleme oyuncunun tarayıcısında saklanır

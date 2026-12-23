@@ -22,6 +22,8 @@ S.prepare = p => {
 };
 S.sync = (parts, seated) => { for (const p of parts) { const s = seated(p); if (s === S.on.has(p)) continue; S.prepare(p); const o = S.occ, d = s ? 1 : -1; for (const k of p.vox) o[k] += d; s ? S.on.add(p) : S.on.delete(p); } };
 S.reset = () => { S.clear(); S.on.clear(); };
+/* Bir dikdörtgenin üstündeki en yüksek dolu küp (gemi ekseninde) */
+S.topOf = (x0, x1, z0, z1) => { const o = S.occ, i0 = Math.max(0, Math.floor((x0 - X0) / C)), i1 = Math.min(NX - 1, Math.floor((x1 - X0) / C)), k0 = Math.max(0, Math.floor((z0 - Z0) / C)), k1 = Math.min(NZ - 1, Math.floor((z1 - Z0) / C)); let m = -1; for (let i = i0; i <= i1; i++) for (let k = k0; k <= k1; k++) for (let j = NY - 1; j > m; j--) if (o[(i * NY + j) * NZ + k]) { m = j; break; } return m < 0 ? -9 : Y0 + (m + 1) * C; };
 /* Bu duruşta kaç nokta dolu küpe giriyor */
 S.hits = (p, x, y, z, q, lim = 1e9, fine) => { S.prepare(p); const P = fine ? p.fine : p.pts, { x: qx, y: qy, z: qz, w: qw } = q, o = S.occ; let n = 0; for (let i = 0; i < P.length; i += 3) { const a = P[i], b = P[i + 1], c = P[i + 2], tx = 2 * (qy * c - qz * b), ty = 2 * (qz * a - qx * c), tz = 2 * (qx * b - qy * a), k = idx(a + qw * tx + qy * tz - qz * ty + x, b + qw * ty + qz * tx - qx * tz + y, c + qw * tz + qx * ty - qy * tx + z); if (k >= 0 && o[k] && ++n > lim) return n; } return n; };
 S.tol = p => Math.max(3, p.pts.length / 3 * .04);
@@ -30,7 +32,7 @@ const n3 = (x, y, z) => { const l = Math.hypot(x, y, z); return [x / l, y / l, z
 S.approach = p => {
   S.prepare(p); const h = p.home, tol = S.tol(p), T = 15, st = .4; let best = null;
   for (const d of DIRS) { if (d[2] && Math.abs(h.z) > 1 && h.z * d[2] < 0) continue; const hit = s => S.hits(p, h.x + d[0] * s, h.y + d[1] * s, h.z + d[2] * s, p.q, tol) > tol; let last = 0, far = T; for (let s = .8; s <= T; s += st) if (hit(s)) { if (s < 3.4) last = s; else { far = s - st; break; } } const r = Math.max(1, last + st);
-    let D = 0; for (let s = r + 2; s <= far - .4; s += 1) { if (h.y + d[1] * s - p.size.y / 2 < -1.9) break; let ok = true; if (d[1] < .99) for (let y = h.y + d[1] * s; y < 46; y += 1.2) if (S.hits(p, h.x + d[0] * s, y, h.z + d[2] * s, p.q, tol) > tol) { ok = false; break; } if (ok) { D = s; break; } }
+    let D = 0; for (let s = r + 2; s <= far - .4; s += 1) { if (h.y + d[1] * s - p.size.y / 2 < -1.9 || h.z + d[2] * s < -26 || Math.abs(h.x + d[0] * s) > 150) break; let ok = true; for (let y = h.y + d[1] * s; y < 62; y += 1.2) if (S.hits(p, h.x + d[0] * s, y, h.z + d[2] * s, p.q, tol) > tol) { ok = false; break; } if (ok) { D = s; break; } }
     if (!D) continue; const cost = r + D * .25 + (d[1] === 1 ? 0 : .6); if (!best || cost < best.cost) best = { d, r, D, cost }; if (best.r <= 1 && d[1] === 1) break; }
   return best || { d: [0, 1, 0], r: 60, D: 4, cost: 99, bad: true };
 };

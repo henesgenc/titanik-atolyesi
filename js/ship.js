@@ -611,6 +611,8 @@ TA.buildParts = function () {
     const w = d.shell || !d.at ? bl : bl.map(([p, n]) => [p.clone().applyQuaternion(q), n.clone().applyQuaternion(q)]);
     out.push({ ...d, obj, inner, home, size, base, q, bolts: w.map(([p, n]) => ({ p: p.clone().add(home), n: n.clone().normalize() })), full: (1 << (bl.length + 1)) - 1, idx: out.length });
   }
+  // Gerçekte de böyledir: kazanlar ve makineler inmeden üstleri kirişle kapanmaz
+  const mach = out.filter(p => p.stage === 1); for (const k of out) if (k.id.startsWith('kiris-')) { const under = mach.filter(m => Math.abs(m.home.x - k.home.x) < (m.size.x + k.size.x) / 2 + .8); if (under.length) { k.stage = 1; k.after = [...k.after, ...under.map(m => m.id)]; } }
   return out;
 };
 }

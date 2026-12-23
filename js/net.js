@@ -11,7 +11,7 @@ TA.unpackBits = (s, n) => { const w = new Uint8Array(n); if (typeof s !== 'strin
 const num = (v, d = 0) => typeof v === 'number' && isFinite(v) ? v : d;
 const clean = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f]/g, '').trim().slice(0, n);
 const wait = ms => new Promise(r => setTimeout(r, ms));
-const VER = 7, MAX = 8, ABC = 'ABCDEFGHJKLMNPRSTUVYZ23456789', KEYS = ['v', 'n', 'c', 'p', 'h', 'k', 'b', 'e', 'g', 't', 's', 'o', 'w'];
+const VER = 8, MAX = 8, ABC = 'ABCDEFGHJKLMNPRSTUVYZ23456789', KEYS = ['v', 'n', 'c', 'p', 'h', 'k', 'b', 'e', 'g', 't', 's', 'o', 'w', 'r'];
 class NetErr extends Error { constructor(code) { super(code); this.code = code; } }
 const inClaude = !!window.claude?.use;
 const newCode = () => { const r = new Uint32Array(5); crypto.getRandomValues(r); const s = [...r].map(v => ABC[v % ABC.length]); s[0] = inClaude ? 'C' : 'ABDEFGHJKLMNPRSTUVYZ'[r[0] % 20]; return s.join(''); };
@@ -52,8 +52,8 @@ class RelayRoom {
   constructor(cb) { this.cb = cb; this.uid = Math.random().toString(36).slice(2, 12); this.boot = Date.now(); this.mine = {}; this.out = null; this.q = 0; this.all = new Map(); this.links = []; this.dead = false; this.tx = this.rxq = Promise.resolve(); this.last = 0; this.full = 0; this.downAt = 0; }
   async open(code, asHost) {
     if (!window.WebSocket || !crypto?.subtle) throw new NetErr('tarayici'); this.host = asHost;
-    const base = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits']), bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('titanik-atolyesi-7'), iterations: 100000 }, base, 384)); this.key = await crypto.subtle.importKey('raw', bits.slice(16), 'AES-GCM', false, ['encrypt', 'decrypt']);
-    if (this.dead) throw new NetErr('iptal'); const topic = 'titanik-atolyesi/7/' + [...bits.slice(0, 16)].map(v => v.toString(16).padStart(2, '0')).join('');
+    const base = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits']), bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('titanik-atolyesi-8'), iterations: 100000 }, base, 384)); this.key = await crypto.subtle.importKey('raw', bits.slice(16), 'AES-GCM', false, ['encrypt', 'decrypt']);
+    if (this.dead) throw new NetErr('iptal'); const topic = 'titanik-atolyesi/8/' + [...bits.slice(0, 16)].map(v => v.toString(16).padStart(2, '0')).join('');
     this.links = BROKERS().map((c, i) => new Mqtt(c, topic, b => this.receive(b, i), () => this.state())); this.stopTick = ticker(() => this.tick(), 160);
     const until = async (f, ms) => { const t = Date.now(); while (!this.dead && Date.now() - t < ms) { if (f()) return true; await wait(80); } return false; };
     if (!await until(() => this.links.some(l => l.ready), 15000)) throw new NetErr(this.dead ? 'iptal' : 'sunucu');
@@ -111,7 +111,7 @@ TA.Net = {
   },
   take(u, q) {
     if (!q || q.v !== VER) return; const fresh = !this.peers.has(u), o = this.peers.get(u) || {}, a = Array.isArray(q.p) ? q.p : [], h = Array.isArray(q.h) ? q.h : null, s = Array.isArray(q.s) ? q.s : [];
-    Object.assign(o, { id: u, name: clean(q.n, 16) || 'Usta', color: /^#[0-9a-f]{6}$/i.test(q.c) ? q.c : '#e0b01c', x: num(a[0]), y: num(a[1]), z: num(a[2]), yaw: num(a[3]), pitch: num(a[4]), fly: !!a[5], act: num(a[6]), load: h && { i: num(h[0], -1) | 0, x: num(h[1]), y: num(h[2]), z: num(h[3]), yaw: num(h[4]), hand: h[5] === 1, set: h[5] === 2 }, ping: Array.isArray(q.k) ? q.k.map(v => num(v)) : null, pace: num(q.g, -1), gear: (() => { const w = Array.isArray(q.w) ? q.w : [], ix = v => Math.max(-1, Math.min(7, num(v, -1) | 0)); return [ix(w[0]), (Array.isArray(w[1]) ? w[1] : []).slice(0, 6).map(ix), Math.max(2, Math.min(6, num(w[2], 2) | 0)), w[3] ? 1 : 0]; })(), score: [Math.max(0, num(s[0]) | 0), Math.max(0, num(s[1]) | 0)] });
+    Object.assign(o, { id: u, name: clean(q.n, 16) || 'Usta', color: /^#[0-9a-f]{6}$/i.test(q.c) ? q.c : '#e0b01c', x: num(a[0]), y: num(a[1]), z: num(a[2]), yaw: num(a[3]), pitch: num(a[4]), fly: !!a[5], act: num(a[6]), load: h && { i: num(h[0], -1) | 0, x: num(h[1]), y: num(h[2]), z: num(h[3]), yaw: num(h[4]), hand: h[5] === 1, set: h[5] === 2 }, ping: Array.isArray(q.k) ? q.k.map(v => num(v)) : null, pace: num(q.g, -1), gear: (() => { const w = Array.isArray(q.w) ? q.w : [], ix = v => Math.max(-1, Math.min(11, num(v, -1) | 0)); return [ix(w[0]), (Array.isArray(w[1]) ? w[1] : []).slice(0, 6).map(ix), Math.max(2, Math.min(6, num(w[2], 2) | 0)), w[3] ? 1 : 0]; })(), cranes: (Array.isArray(q.r) ? q.r : []).slice(0, 4).filter(Array.isArray).map(c => ({ i: Math.max(0, Math.min(3, num(c[0]) | 0)), claim: num(c[1]), st: Math.max(0, Math.min(2, num(c[2]) | 0)), idx: num(c[3], -1) | 0, x: num(c[4]), y: num(c[5]), z: num(c[6]), yaw: num(c[7]), u: Math.max(0, Math.min(1, num(c[8], 1))), want: c[9] == null ? null : num(c[9]) })), score: [Math.max(0, num(s[0]) | 0), Math.max(0, num(s[1]) | 0)] });
     this.peers.set(u, o); if (fresh) this.cb.joined(o); if (Array.isArray(q.t) && num(q.t[0]) !== o.said) { const first = o.said === undefined; o.said = num(q.t[0]); const m = clean(q.t[1], 120); if (m && !first) this.cb.chat(o, m); } else if (o.said === undefined) o.said = 0;
     if (typeof q.b === 'string' && (o.b !== q.b || o.e !== q.e)) { o.b = q.b; o.e = num(q.e); this.cb.world(o.b, o.e); }
   },

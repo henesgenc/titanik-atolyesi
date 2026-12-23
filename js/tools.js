@@ -9,7 +9,7 @@ TA.TOOLS = [
   { id: 'cekic', n: 'Perçin çekici', cost: 0, hand: 1, d: 'Borda saclarının perçinini çakar.' },
   { id: 'boya', n: 'Boya tabancası', cost: 0, hand: 1, d: 'Gövdeyi boyar.' },
   { id: 'lazer', n: 'Lazer nivo', cost: 90, d: 'Kemerdeyken yük ile yuva arasına ışın çizer, yerine çekme mesafesi artar.' },
-  { id: 'telsiz', n: 'Telsiz', cost: 50, d: 'Kemerdeyken ipucu yıldız düşürmez ve vinççi yükü daha hızlı getirir.' },
+  { id: 'telsiz', n: 'Telsiz', cost: 50, d: 'Kemerdeyken parçaya bakıp kancayı çağırırsın, kumandaları uzaktan alırsın, ipucu yıldız düşürmez.' },
   { id: 'kese', n: 'Yedek cıvata çantası', cost: 40, d: 'Kemerdeyken 20 cıvata daha taşırsın.' },
   { id: 'tup', n: 'Yedek hava tüpü', cost: 60, d: 'Kemerdeyken 25 cıvatalık hava daha taşırsın.' }
 ];
